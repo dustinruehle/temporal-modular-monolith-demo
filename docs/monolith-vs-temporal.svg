@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Side by side. Left, a plain modular monolith: one process where journeys calls profile, offers and activation as functions, one database with domain tables plus flow-state tables, and parts typically built by hand: retry loops, a state table per journey, a scheduler for the timer, compensation to release a code, a dedupe table and crash recovery. Right, the same code base on Temporal: the same four domains run as Workers, in one process or one per domain; they poll the Temporal Service and call each other through Nexus; Temporal holds history, durable timers, retries, Task Queues, Nexus Endpoints and Workflow ID dedupe; each domain keeps its own store. Bottom rows: when a process crashes mid-journey, the plain monolith needs recovery code while on Temporal another Worker resumes from history; to scale one domain, scale the whole app versus run more Workers for that domain; to split a domain out later, rewrite its calls versus change only the deployment.">
+<title>One code base, two ways to run it</title>
+<style>
+.h{font:600 34px Fraunces,Georgia,'Times New Roman',serif;fill:#F4F1FB}
+.sub{font:18px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#B4AECA}
+.t{font:700 20px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#F4F1FB}
+.t2{font:700 17px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#F4F1FB}
+.b{font:15.5px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#B4AECA}
+.bs{font:14px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#B4AECA}
+.bt{font:15.5px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#F4F1FB}
+.cap{font:700 13px 'JetBrains Mono',Menlo,Consolas,monospace;letter-spacing:1.2px}
+.m{font:500 13.5px 'JetBrains Mono',Menlo,Consolas,monospace;fill:#F4F1FB;font-variant-ligatures:none}
+.mx{font:500 12.5px 'JetBrains Mono',Menlo,Consolas,monospace;fill:#F4F1FB;font-variant-ligatures:none}
+.mc{font:500 13.5px 'JetBrains Mono',Menlo,Consolas,monospace;fill:#F4F1FB;font-variant-ligatures:none}
+.ms{font:500 12.5px 'JetBrains Mono',Menlo,Consolas,monospace;fill:#B4AECA;font-variant-ligatures:none}
+.zone{font:700 21px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#F4F1FB}
+.lbl{font:600 15px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif}
+.num{font:800 15px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#17131F}
+</style>
+<rect width="1600" height="900" fill="#17131F"/>
+<defs><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B4AECA"/></marker><marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8E6BE6"/></marker><marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#F0805E"/></marker><marker id="at" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#F4F1FB"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5FBE97"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E9B23A"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5B9BE6"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3FB6C9"/></marker><marker id="aj" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9B7CF0"/></marker><marker id="ag2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B9A2F5"/></marker></defs>
+<text x="48" y="62" class="h">One code base, two ways to run it</text><text x="48" y="96" class="sub">Left: a plain modular monolith. Right: the same domain folders as Workers on Temporal.</text>
+<rect x="40" y="124" width="740" height="500" rx="16" fill="#1E1830" stroke="#E9B23A" stroke-width="2"/>
+<text x="64" y="162" class="zone">A plain modular monolith</text>
+<rect x="820" y="124" width="740" height="500" rx="16" fill="#1E1830" stroke="#8E6BE6" stroke-width="2"/>
+<text x="844" y="162" class="zone">The same code base on Temporal</text>
+<rect x="64" y="186" width="692" height="196" rx="12" fill="#241C33" stroke="#3A3350" stroke-width="1.5"/>
+<text x="84" y="214" class="t2">One process: the app</text>
+<rect x="90" y="268" width="170" height="34" rx="8" fill="#1E1830" stroke="#9B7CF0" stroke-width="1.5"/><text x="175.0" y="290.5" class="lbl" text-anchor="middle" fill="#F4F1FB">journeys</text>
+<rect x="510" y="226" width="200" height="34" rx="8" fill="#1E1830" stroke="#3FB6C9" stroke-width="1.5"/><text x="610.0" y="248.5" class="lbl" text-anchor="middle" fill="#F4F1FB">profile</text>
+<path d="M262,285 L504,243" fill="none" stroke="#B4AECA" stroke-width="2" marker-end="url(#am)"/>
+<rect x="510" y="276" width="200" height="34" rx="8" fill="#1E1830" stroke="#E9B23A" stroke-width="1.5"/><text x="610.0" y="298.5" class="lbl" text-anchor="middle" fill="#F4F1FB">offers</text>
+<path d="M262,285 L504,293" fill="none" stroke="#B4AECA" stroke-width="2" marker-end="url(#am)"/>
+<rect x="510" y="326" width="200" height="34" rx="8" fill="#1E1830" stroke="#5B9BE6" stroke-width="1.5"/><text x="610.0" y="348.5" class="lbl" text-anchor="middle" fill="#F4F1FB">activation</text>
+<path d="M262,285 L504,343" fill="none" stroke="#B4AECA" stroke-width="2" marker-end="url(#am)"/>
+<text x="175" y="340" class="lbl" text-anchor="middle" fill="#B4AECA">calls are in-process</text>
+<rect x="64" y="398" width="692" height="60" rx="10" fill="#241C33" stroke="#B4AECA" stroke-width="1.5"/>
+<text x="84" y="434" class="bt">One database: domain tables plus flow-state tables</text>
+<text x="64" y="496" class="t2">Typically built by hand:</text>
+<text x="64" y="526" class="b">retry loops and backoff</text><text x="64" y="552" class="b">a state table for each journey</text><text x="64" y="578" class="b">a scheduler for the 45 s timer</text>
+<text x="410" y="526" class="b">compensation to release a code</text><text x="410" y="552" class="b">a dedupe table for redelivered events</text><text x="410" y="578" class="b">recovery after a crash</text>
+<rect x="844" y="186" width="392" height="196" rx="12" fill="#241C33" stroke="#3A3350" stroke-width="1.5"/>
+<text x="864" y="214" class="t2">Workers: one process, or one per domain</text>
+<rect x="864" y="244" width="176" height="34" rx="8" fill="#1E1830" stroke="#9B7CF0" stroke-width="1.5"/><text x="952.0" y="266.5" class="lbl" text-anchor="middle" fill="#F4F1FB">journeys</text>
+<rect x="1052" y="244" width="176" height="34" rx="8" fill="#1E1830" stroke="#3FB6C9" stroke-width="1.5"/><text x="1140.0" y="266.5" class="lbl" text-anchor="middle" fill="#F4F1FB">profile</text>
+<rect x="864" y="300" width="176" height="34" rx="8" fill="#1E1830" stroke="#E9B23A" stroke-width="1.5"/><text x="952.0" y="322.5" class="lbl" text-anchor="middle" fill="#F4F1FB">offers</text>
+<rect x="1052" y="300" width="176" height="34" rx="8" fill="#1E1830" stroke="#5B9BE6" stroke-width="1.5"/><text x="1140.0" y="322.5" class="lbl" text-anchor="middle" fill="#F4F1FB">activation</text>
+<text x="864" y="360" class="bs">Same domain folders, same Python</text>
+<rect x="1296" y="186" width="240" height="272" rx="12" fill="#241C33" stroke="#8E6BE6" stroke-width="2"/>
+<text x="1316" y="216" class="t2">Temporal Service</text>
+<text x="1316" y="248" class="bs">history for each journey</text><text x="1316" y="278" class="bs">durable timers</text><text x="1316" y="308" class="bs">retries and timeouts</text><text x="1316" y="338" class="bs">Task Queues</text><text x="1316" y="368" class="bs">Nexus Endpoints</text><text x="1316" y="398" class="bs">Workflow ID dedupe</text>
+<path d="M1240,270 H1290" fill="none" stroke="#8E6BE6" stroke-width="2" marker-end="url(#ai)" marker-start="url(#ai)"/>
+<text x="1266" y="258" class="lbl" text-anchor="middle" fill="#8E6BE6">polls</text>
+<path d="M1240,316 H1290" fill="none" stroke="#F0805E" stroke-width="2" marker-end="url(#ac)" marker-start="url(#ac)"/>
+<text x="1266" y="338" class="lbl" text-anchor="middle" fill="#F0805E">Nexus</text>
+<rect x="844" y="398" width="392" height="60" rx="10" fill="#241C33" stroke="#B4AECA" stroke-width="1.5"/>
+<text x="864" y="434" class="bt">Each domain keeps its own store</text>
+<text x="844" y="496" class="t2">Replaced by Temporal features:</text>
+<text x="844" y="526" class="b">a retry policy on the step</text><text x="844" y="552" class="b">the Workflow's history</text><text x="844" y="578" class="b">a durable timer in the Workflow</text>
+<text x="1190" y="526" class="b">a Saga: except, then release</text><text x="1190" y="552" class="b">Workflow ID = event ID</text><text x="1190" y="578" class="b">resume from history</text>
+<rect x="40" y="646" width="740" height="62" rx="10" fill="#241C33" stroke="#3A3350" stroke-width="1.5"/>
+<text x="60" y="670" class="cap" fill="#E9B23A">A PROCESS CRASHES MID-JOURNEY</text>
+<text x="60" y="694" class="bt">In-flight work stops. Recovery code has to find and restart it.</text>
+<rect x="820" y="646" width="740" height="62" rx="10" fill="#241C33" stroke="#3A3350" stroke-width="1.5"/>
+<text x="840" y="670" class="cap" fill="#8E6BE6">A PROCESS CRASHES MID-JOURNEY</text>
+<text x="840" y="694" class="bt">Another Worker picks it up from history. Finished steps stay finished.</text>
+<rect x="40" y="718" width="740" height="62" rx="10" fill="#241C33" stroke="#3A3350" stroke-width="1.5"/>
+<text x="60" y="742" class="cap" fill="#E9B23A">SCALE ONE DOMAIN</text>
+<text x="60" y="766" class="bt">Scale the whole app, or carve the domain out as a service.</text>
+<rect x="820" y="718" width="740" height="62" rx="10" fill="#241C33" stroke="#3A3350" stroke-width="1.5"/>
+<text x="840" y="742" class="cap" fill="#8E6BE6">SCALE ONE DOMAIN</text>
+<text x="840" y="766" class="bt">Run more Workers for that domain: worker.py --domain profile.</text>
+<rect x="40" y="790" width="740" height="62" rx="10" fill="#241C33" stroke="#3A3350" stroke-width="1.5"/>
+<text x="60" y="814" class="cap" fill="#E9B23A">SPLIT A DOMAIN OUT LATER</text>
+<text x="60" y="838" class="bt">Rewrite its calls as HTTP or events, with state and retries per hop.</text>
+<rect x="820" y="790" width="740" height="62" rx="10" fill="#241C33" stroke="#3A3350" stroke-width="1.5"/>
+<text x="840" y="814" class="cap" fill="#8E6BE6">SPLIT A DOMAIN OUT LATER</text>
+<text x="840" y="838" class="bt">Change the deployment, not the code: calls already go through Nexus.</text>
+</svg>

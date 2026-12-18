@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<link rel="icon" href="data:,">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One repo, explicit boundaries, your choice of deployment</title>
+<style>
+  :root {
+    --paper: #F6F4FA; --card: #FFFFFF; --ink: #1C1526; --muted: #5E5670; --line: #DDD7E8;
+    --indigo: #4C2889; --indigo-soft: #ECE6F6; --coral: #E2664A; --coral-soft: #FBE9E4;
+    --green: #3B8C6E; --green-soft: #E3F1EA; --empty: #EEEBF3;
+    --amber: #B57A12; --amber-soft: #FBF0DA; --violet: #8E6BC8; --violet-soft: #F1EBFA;
+    --teal: #1F7A8C; --teal-soft: #E1F1F4;
+    --blue: #2563B8; --blue-soft: #E4ECF8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); height: 100%; }
+  body { display: flex; flex-direction: column; overflow: hidden; font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  header, .status-line { flex: none; }
+  header { display: flex; align-items: center; gap: 24px; padding: 10px 24px 8px; border-bottom: 2px solid var(--line); background: var(--card); }
+  header h1 { margin: 0; font-size: 23px; letter-spacing: -0.01em; }
+  header .through { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
+  header .conn { margin-left: auto; text-align: right; font-size: 14px; color: var(--muted); line-height: 1.5; flex: none; }
+  header .conn b { color: var(--ink); }
+  .status-line { padding: 5px 24px; font-size: 15px; color: var(--ink); min-height: 30px; border-bottom: 1px solid var(--line); background: var(--indigo-soft); }
+  .status-line.err { color: #fff; background: var(--coral); font-weight: 600; }
+  .wrap { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(330px, 30fr) minmax(0, 70fr); gap: 16px; padding: 10px 24px 10px; }
+  .rail { display: flex; flex-direction: column; gap: 7px; min-height: 0; overflow-y: auto; padding-right: 4px; }
+  .rail .foot { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+  /* Present mode (p key, ?present, or on its own when the rail doesn't fit): beat buttons only. */
+  body.present header .through, body.present .scn p { display: none; }
+  body.present header { padding-top: 6px; padding-bottom: 6px; }
+  body.present .rail { gap: 4px; }
+  body.present .rail button { padding: 2px 10px; }
+  body.present .scn { padding: 3px 10px 4px; }
+  body.present .scn .ctl { margin-top: 2px; gap: 5px; }
+  /* Tight: on short screens each beat is its number and its buttons on one line. */
+  body.tight .scn { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; padding: 4px 8px; }
+  body.tight .scn h3 { margin: 0; }
+  body.tight .scn h3 .t, body.tight .rail .foot { display: none; }
+  body.tight .scn.info h3 .t { display: inline; }
+  body.tight .scn .ctl { display: contents; }
+  body.tight .main > .panel { padding: 7px 14px; }
+  body.tight .main > details.panel, body.tight .proc .up, body.tight .wp h2 .src { display: none; }
+  body.tight header h1 { font-size: 20px; }
+  body.tight header .conn { line-height: 1.3; }
+  body.tight .wp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  body.tight .wp h2 { margin: 0 6px 0 0; }
+  body.tight .wp .procs { display: contents; }
+  body.tight .wp .pollers { flex-basis: 100%; margin-top: 2px; }
+  body.tight .proc { padding: 3px 8px; }
+  .scn { background: var(--card); border: 2px solid var(--line); border-radius: 10px; padding: 6px 12px 8px; }
+  .scn h3 { margin: 0 0 2px; font-size: 16px; display: flex; gap: 9px; align-items: center; }
+  .scn h3 .n { display: inline-flex; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 14px; align-items: center; justify-content: center; flex: none; }
+  .scn p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.32; }
+  .scn .ctl { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button { font: inherit; font-size: 14px; font-weight: 650; border-radius: 8px; padding: 3px 11px; cursor: pointer; border: 2px solid var(--indigo); background: var(--indigo); color: #fff; }
+  button.secondary { background: var(--card); color: var(--indigo); }
+  button.warn { background: var(--coral); border-color: var(--coral); }
+  button.warn.secondary { background: var(--card); color: var(--coral); }
+  button.on { box-shadow: 0 0 0 3px var(--amber-soft); border-color: var(--amber); background: var(--amber); color: #fff; }
+  /* Toggles keep one label; the ON flag always takes its space so the rail doesn't jump. */
+  button .flag { visibility: hidden; font-weight: 800; }
+  button.on .flag { visibility: visible; }
+  button:disabled { background: var(--empty); border-color: var(--line); color: #8A829A; cursor: not-allowed; }
+  /* Click feedback: a press on mouse down, a pulse while the request runs, then a green or coral ring. */
+  button { transition: transform .06s, box-shadow .2s, opacity .2s; }
+  button:active:not(:disabled) { transform: translateY(1px) scale(.96); filter: brightness(.88); }
+  button.busy { opacity: .6; cursor: progress; animation: pulse .7s ease-in-out infinite alternate; }
+  button.ok { box-shadow: 0 0 0 4px var(--green); }
+  button.bad { box-shadow: 0 0 0 4px var(--coral); }
+  @keyframes pulse { to { opacity: .35; } }
+  select { font: inherit; font-size: 14px; border-radius: 8px; border: 2px solid var(--indigo); padding: 2px 6px; color: var(--indigo); font-weight: 650; background: var(--card); }
+  .main { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; overflow-y: auto; }
+  .main > .panel { flex: none; }
+  .main > .panel.fill { flex: 1 1 auto; min-height: 120px; display: flex; flex-direction: column; }
+  .main > .panel.fill .stores { flex: 1; min-height: 0; overflow-y: auto; }
+  details.panel summary { cursor: pointer; font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+  details.panel[open] summary { margin-bottom: 8px; }
+  .panel { background: var(--card); border: 2px solid var(--line); border-radius: 10px; padding: 10px 16px; min-width: 0; }
+  .panel h2 { margin: 0 0 8px; font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); display: flex; gap: 10px; align-items: center; }
+  .panel h2 .src { text-transform: none; letter-spacing: 0; font-weight: 500; margin-left: auto; font-size: 13.5px; }
+  a { color: var(--indigo); font-weight: 650; }
+  /* domain colors */
+  .d-journeys { --dc: var(--indigo); --ds: var(--indigo-soft); }
+  .d-journeys-gpu { --dc: var(--violet); --ds: var(--violet-soft); }
+  .d-profile { --dc: var(--teal); --ds: var(--teal-soft); }
+  .d-offers { --dc: var(--amber); --ds: var(--amber-soft); }
+  .d-activation { --dc: var(--blue); --ds: var(--blue-soft); }
+  .tag { display: inline-block; font-size: 12.5px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; border-radius: 999px; padding: 1px 7px; color: #fff; background: var(--dc); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+  /* journey */
+  .phead { display: flex; gap: 6px 16px; align-items: baseline; flex-wrap: wrap; margin-bottom: 8px; }
+  .phead h2 { margin: 0; }
+  .phead .src { margin-left: auto; font-size: 14px; }
+  .jhead { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; font-size: 15px; }
+  .jhead .outcome { font-weight: 800; }
+  /* Eight steps in one row on wide screens, two rows of four below 1650 px so tags and labels fit. */
+  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  @media (min-width: 1650px) { .steps { grid-template-columns: repeat(8, minmax(0, 1fr)); } .step { min-height: 128px; } .step .sd > span { display: block; } }
+  .step .sd { line-height: 1.3; }
+  .step .sd .st { margin-right: 6px; }
+  .step { border: 2px solid var(--line); border-top: 6px solid var(--dc); border-radius: 9px; padding: 5px 8px; background: var(--card); display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .step .top { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: center; min-width: 0; }
+  .step .lbl { font-size: 15px; font-weight: 700; line-height: 1.25; }
+  .step .det { font-size: 14px; color: var(--muted); word-break: break-word; line-height: 1.3; }
+  .step .st { font-size: 13px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .step.pending { opacity: .6; }
+  .step.running { background: var(--ds); border-color: var(--dc); }
+  .step.running .st { color: var(--dc); }
+  .step.done .st { color: var(--green); }
+  .step.done .st::before { content: "✓ "; }
+  .step.failed { background: var(--coral-soft); border-color: var(--coral); }
+  .step.failed .st { color: var(--coral); }
+  .step.skipped { opacity: .45; }
+  .step .nx { font-size: 12.5px; font-weight: 700; color: var(--dc); }
+  @keyframes pulse { 50% { opacity: .55; } }
+  .step.running .st::before { content: "● "; animation: pulse 1s infinite; }
+  /* A running step whose Task Queue has no Worker: it waits in Temporal, it isn't running. */
+  .step.stalled { border-color: var(--amber); background: repeating-linear-gradient(45deg, var(--amber-soft) 0 8px, #fff 8px 16px); }
+  .step.stalled .st { color: var(--amber); }
+  .step.stalled .st::before { content: "⏸ "; animation: none; }
+  /* No journeys Worker: the progress shown is the last answer, greyed out. */
+  .steps.stale { opacity: .55; filter: grayscale(.5); }
+  .stale-note { margin: 0 0 6px; padding: 3px 10px; border-radius: 8px; border: 2px solid var(--amber); background: var(--amber-soft); color: #7A520C; font-size: 15px; font-weight: 650; }
+  .steps .wide { grid-column: 1 / -1; font-size: 15px; color: var(--muted); }
+  /* processes */
+  .procs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .proc { border: 2px solid var(--green); background: var(--green-soft); border-radius: 9px; padding: 4px 10px; font-size: 14px; }
+  .proc.dead { border-color: var(--coral); background: var(--coral-soft); }
+  .proc b { font-size: 15px; }
+  .pollers { margin-top: 8px; display: grid; grid-template-columns: repeat(var(--nq, 5), minmax(0, 1fr)); gap: 8px; }
+  .pq { border-left: 5px solid var(--dc); padding: 2px 8px; font-size: 14px; min-width: 0; }
+  .pq .q { font-weight: 700; }
+  .pq .mono { overflow-wrap: anywhere; }
+  .pq .none { color: var(--coral); font-weight: 700; }
+  .pq .idle { color: var(--muted); font-weight: 600; }
+  /* stores */
+  .stores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .store { border: 2px solid var(--line); border-top: 6px solid var(--dc); border-radius: 9px; padding: 6px 10px; font-size: 15px; min-width: 0; overflow-wrap: anywhere; }
+  .store h4 { margin: 0 0 4px; font-size: 15px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .store .big { font-size: 32px; font-weight: 800; color: var(--dc); line-height: 1.1; }
+  .store .row { border-top: 1px solid var(--line); padding: 3px 0; }
+  .store .k { color: var(--muted); }
+  .chipline { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip { font-size: 13px; font-weight: 700; border-radius: 999px; padding: 0 7px; border: 1.5px solid var(--dc); color: var(--dc); }
+  .st-sent, .st-redeemed { color: var(--green); font-weight: 700; }
+  .st-released, .st-unsubscribed, .st-bad { color: var(--coral); font-weight: 700; }
+  .st-reserved { color: var(--amber); font-weight: 700; }
+  /* runs */
+  table.runs { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.runs td, table.runs th { text-align: left; padding: 3px 6px; border-top: 1px solid var(--line); }
+  table.runs th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  table.runs tr.sel { background: var(--indigo-soft); }
+  table.runs tr { cursor: pointer; }
+  .countdown { font-weight: 800; color: var(--indigo); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>One repo, explicit boundaries, your choice of deployment</h1>
+    <p class="through">One code base, four domains, each behind a Nexus contract and able to run in its own Namespace. How many processes you run is a deployment choice.</p>
+  </div>
+  <div class="conn">
+    Temporal <b class="mono" id="addr">…</b> · <a id="uilink" target="_blank" rel="noopener">Web UI</a><br>
+    Agent model <b id="model">…</b>
+  </div>
+</header>
+<div class="status-line" id="status">Loading…</div>
+<div class="wrap">
+  <div class="rail" id="rail">
+    <div class="scn"><h3><span class="n">1</span>The code</h3>
+      <p>Four domain packages and their Nexus contracts in one repo: <span class="mono">src/domains/</span> and <span class="mono">src/contracts/</span>.</p></div>
+    <div class="scn"><h3><span class="n">2</span>One process, one event, four places</h3>
+      <p>One Worker process serves every domain. Publish an order.</p>
+      <div class="ctl"><button onclick="workers('monolith')">Start one process</button><button class="secondary" onclick="pub('order')">Publish order</button></div></div>
+    <div class="scn"><h3><span class="n">3</span>Split into four Workers</h3>
+      <p>Same code and entry point, a different flag. Or group three domains in one process and run activation alone.</p>
+      <div class="ctl"><button onclick="workers('split')">Split into four</button><button class="secondary" onclick="workers('group')">Group three + one</button><button class="secondary" onclick="pub('order','C-1002')">Publish order</button></div></div>
+    <div class="scn"><h3><span class="n">4</span>Kill the profile Worker</h3>
+      <p>Slow the segment step, publish, kill the Worker mid-step, restart it. Finished steps don't run again.</p>
+      <div class="ctl"><button class="secondary" id="t-slow" onclick="toggleSlow()">Slow profile step<span class="flag"> ON</span></button><button class="secondary" onclick="pub('order','C-1003')">Publish order</button><button class="warn" onclick="crash('profile')">Kill profile</button><button class="secondary" onclick="startRole('profile')">Restart profile</button></div></div>
+    <div class="scn"><h3><span class="n">5</span>The bus delivers it twice</h3>
+      <p>Workflow ID is the event ID. The second start is refused: one journey, one message.</p>
+      <div class="ctl"><button class="secondary" onclick="redeliver()">Redeliver last event</button></div></div>
+    <div class="scn"><h3><span class="n">6</span>Throttle, then unsubscribe</h3>
+      <p>The provider returns 429s: retries with backoff, capped per Task Queue. Then it reports an unsubscribe: the Saga releases the code.</p>
+      <div class="ctl"><button class="secondary" id="t-thr" onclick="toggle('provider_throttle', 3)">Throttle next 3 sends<span class="flag"> ON</span></button><button class="secondary" id="t-unsub" onclick="toggleUnsub()">Unsubscribe<span class="flag"> ON</span></button><button class="secondary" onclick="pub('abandoned_cart')">Publish cart</button></div></div>
+    <div class="scn"><h3><span class="n">7</span>An agent picks the message</h3>
+      <p>Strands as one Activity; code checks the answer. Kill journeys after it answers: the model isn't called again.</p>
+      <div class="ctl"><select id="modesel" onchange="setMode(this.value)"><option value="mock">mock</option><option value="bedrock">bedrock</option><option value="anthropic">anthropic</option></select><button class="secondary" onclick="pub('abandoned_cart','C-1003')">Publish cart</button><button class="warn" onclick="crash('journeys')">Kill journeys</button><button class="secondary" onclick="startRole('journeys')">Restart</button></div></div>
+    <div class="scn"><h3><span class="n">8</span>Lambda and Kubernetes</h3>
+      <p>Same packages, different deploy files: <span class="mono">deploy/lambda/</span> (Serverless Workers on AWS Lambda, Public Preview) and <span class="mono">deploy/k8s/</span>.</p>
+      <div class="ctl" id="lambda-ctl" style="display:none"><button class="secondary" id="t-lambda" onclick="toggleLambda()">Send on Lambda<span class="flag"> ON</span></button><button class="secondary" onclick="pub('order')">Publish order</button></div></div>
+    <div class="scn"><h3><span class="n">9</span>Optional: a GPU Worker pool</h3>
+      <p>One step goes to its own Task Queue and Workers.</p>
+      <div class="ctl"><button class="secondary" onclick="pub('order','C-1001',true)">Publish with GPU step</button><button class="secondary" onclick="startRole('gpu')">Start GPU pool</button><button class="warn secondary" onclick="crash('gpu')">Stop GPU pool</button></div></div>
+    <div class="ctl" style="margin-top:4px"><button class="warn secondary" onclick="workers('stop')">Stop all Workers</button><button class="warn secondary" onclick="post('/api/reset',{})">Reset demo</button></div>
+    <p class="foot" id="foot"></p>
+  </div>
+  <div class="main">
+    <div class="panel"><div class="phead"><h2>Current journey</h2>
+      <div class="jhead" id="jhead">No events yet. Start one process, then publish an order.</div><span class="src" id="jlink"></span></div>
+      <div class="stale-note" id="stalenote" hidden>The journeys Worker is down. This is the last known state; the journey waits in Temporal and nothing is lost.</div>
+      <div class="steps" id="steps"></div></div>
+    <div class="panel wp"><h2>Worker processes <span class="src">what the demo started · what Temporal saw polling in the last minute</span></h2>
+      <div class="procs" id="procs"></div>
+      <div class="pollers" id="pollers"></div></div>
+    <div class="panel fill"><h2>Four places this event updated <span class="src">each domain writes only its own store</span></h2>
+      <div class="stores" id="stores"></div></div>
+    <details class="panel"><summary>Recent events: click a row to show it</summary>
+      <table class="runs"><thead><tr><th>Event (Workflow ID)</th><th>Status</th><th>Outcome</th><th>Started</th></tr></thead><tbody id="runs"></tbody></table></details>
+  </div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let S = null, pinned = null;
+
+// The button that started the current request, so post() can show feedback on it.
+let pressed = null;
+document.addEventListener("click", (e) => { pressed = e.target.closest("button"); }, true);
+function mark(b, cls) {
+  if (!b) return;
+  b.classList.remove("busy", "ok", "bad");
+  if (cls === "busy") { b.classList.add("busy"); return; }
+  b.classList.add(cls);
+  setTimeout(() => b.classList.remove(cls), 900);
+}
+
+async function post(url, body) {
+  const b = pressed; pressed = null;
+  mark(b, "busy");
+  try {
+    const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    if (!r.ok) { const t = await r.json().catch(() => ({})); flash(t.detail || r.statusText); mark(b, "bad"); return t; }
+    mark(b, "ok");
+    return r.json();
+  } catch (e) { flash(String(e)); mark(b, "bad"); }
+}
+function flash(t) { const s = $("status"); s.textContent = t; s.className = "status-line err"; }
+const workers = (action) => post("/api/workers", {action});
+const crash = (role) => post("/api/workers", {action: "crash", role});
+const startRole = (role) => post("/api/workers", {action: "start", role});
+const toggle = (name, value) => post("/api/toggle", {name, value});
+const setMode = (m) => toggle("model_mode", m);
+function pub(kind, customer = "C-1001", gpu = false) { pinned = null; return post("/api/publish", {kind, customer, gpu, wait: 45}); }
+const redeliver = () => post("/api/redeliver", {});
+function toggleSlow() { toggle("profile_slow_seconds", S && S.toggles.profile_slow_seconds ? 0 : 12); }
+function toggleUnsub() { toggle("provider_unsubscribe", !(S && S.toggles.provider_unsubscribe)); }
+function toggleLambda() { toggle("activation_on_lambda", !(S && S.toggles.activation_on_lambda)); }
+function customerClick(id) { post("/api/click", {event_id: id}); }
+
+const ROLE_LABEL = {all: "Monolith: all domains", "journeys,profile,offers": "Group: journeys + profile + offers", journeys: "journeys", profile: "profile", offers: "offers", activation: "activation", gpu: "GPU pool"};
+const QUEUES = [["journeys","journeys"],["journeys-gpu","journeys-gpu"],["profile","profile"],["offers","offers"],["activation","activation"]];
+const NEXUS = new Set(["profile", "reserve", "send", "settle"]);
+
+function current() {
+  if (!S || !S.runs.length) return null;
+  return S.runs.find((r) => r.id === pinned) || S.runs.find((r) => r.id === S.last_event) || S.runs[0];
+}
+
+function render() {
+  $("addr").textContent = S.temporal; $("uilink").href = S.ui_list || S.ui; $("model").textContent = S.model_mode;
+  $("foot").textContent = `${S.target === "cloud" ? "Temporal Cloud" : "Local dev server"} at ${S.temporal}. Web UI at ${S.ui}. This dashboard on port ${S.dashboard_port}. Press p for present mode.`;
+  if (document.activeElement !== $("modesel")) $("modesel").value = S.model_mode;
+  const st = $("status");
+  if (S.conn_error) { st.textContent = S.conn_error; st.className = "status-line err"; }
+  else { st.textContent = S.status.text; st.className = "status-line"; }
+  $("t-slow").className = S.toggles.profile_slow_seconds ? "on" : "secondary";
+  $("t-thr").className = S.toggles.provider_throttle ? "on" : "secondary";
+  $("t-unsub").className = S.toggles.provider_unsubscribe ? "on" : "secondary";
+  $("lambda-ctl").style.display = S.lambda.available ? "" : "none";
+  $("t-lambda").className = S.toggles.activation_on_lambda ? "on" : "secondary";
+
+  // journey
+  const run = current();
+  if (run) {
+    const p = run.progress;
+    const out = p && p.outcome ? `<span class="outcome">Outcome: ${esc(p.outcome)}</span>` : "";
+    let wait = "";
+    if (p && p.wait_until && !p.outcome && run.status === "RUNNING") {
+      const left = Math.max(0, Math.round((Date.parse(p.wait_until) - Date.now()) / 1000));
+      wait = `<span>Timer: <span class="countdown">${left} s</span> left</span> <button onclick="customerClick('${esc(run.id)}')">Customer clicks</button>`;
+    }
+    $("jhead").innerHTML = `<span class="mono"><b>${esc(run.id)}</b></span><span>${esc(run.status)}</span>${out}${wait}`;
+    $("jlink").innerHTML = `<a href="${esc(run.ui)}" target="_blank" rel="noopener">Open in Web UI</a>`;
+    const stale = !!(p && run.stale);
+    $("stalenote").hidden = !stale;
+    $("steps").className = stale ? "steps stale" : "steps";
+    $("steps").innerHTML = p ? p.steps.map((s) => {
+      // Running in the Workflow, but nobody polls its Task Queue: say it waits for a Worker.
+      const stalled = !stale && run.status === "RUNNING" && s.status === "running" && s.key !== "wait"
+        && !(S.pollers[s.domain] || []).length;
+      const tag = s.domain === "journeys-gpu" ? "gpu pool" : s.domain;
+      return `
+      <div class="step ${esc(s.status)}${stalled ? " stalled" : ""} d-${esc(s.domain)}">
+        <span class="top"><span class="tag" title="${esc(tag)}">${esc(tag)}</span>${NEXUS.has(s.key) ? '<span class="nx">via Nexus</span>' : ""}</span>
+        <span class="lbl">${esc(s.label)}</span>
+        <span class="sd"><span class="st">${stalled ? "waiting for a Worker" : esc(s.status)}</span>
+        <span class="det">${stalled && /^waiting/i.test(s.detail) ? "" : esc(stepDetail(run, s))}</span></span>
+      </div>`;
+    }).join("") : `<div class="wide">No journeys Worker is answering, so the progress can't be read. Start one; nothing is lost.</div>`;
+  }
+
+  // processes
+  $("procs").innerHTML = S.processes.length ? S.processes.map((p) => `
+    <div class="proc ${p.alive ? "" : "dead"}"><b>${esc(ROLE_LABEL[p.role] || p.role)}</b> · pid ${p.pid}${p.alive ? `<span class="up"> · up ${p.uptime} s</span>` : ` · stopped (exit ${p.exit})`}</div>`).join("")
+    : `<div class="det">No Worker processes started from here.</div>`;
+  // The GPU pool is optional: idle unless a GPU step is waiting for it.
+  const gpuWanted = S.runs.some((r) => r.status === "RUNNING" && r.progress
+    && r.progress.steps.some((s) => s.domain === "journeys-gpu" && s.status === "running"));
+  const queues = S.lambda.available ? [...QUEUES, ["activation-lambda", "activation"]] : QUEUES;
+  $("pollers").style.setProperty("--nq", queues.length);
+  $("pollers").innerHTML = queues.map(([q, d]) => {
+    const ids = S.pollers[q] || [];
+    const none = q === "journeys-gpu" && !gpuWanted ? '<div class="idle">idle (optional pool)</div>'
+      : q === "activation-lambda" ? '<div class="k">no Worker: Temporal Cloud invokes Lambda when work arrives</div>'
+      : '<div class="none">no Worker</div>';
+    return `<div class="pq d-${d}"><div class="q">${esc(q)}</div>${ids.length ? ids.map((i) => `<div class="mono">${esc(i)}</div>`).join("") : none}</div>`;
+  }).join("");
+
+  // stores
+  const eid = run ? run.id : "";
+  const st2 = S.stores;
+  const pw = st2.profile_writes.filter((w) => w.event_id === eid);
+  const upserts = pw.filter((w) => w.step === "upsert");
+  const segs = pw.filter((w) => w.step === "segments");
+  const prof = run && run.progress ? st2.profiles.find((x) => x.customer_id === run.progress.customer_id) : null;
+  const codes = st2.codes.filter((c) => c.event_id === eid);
+  const msgs = st2.messages.filter((m) => m.event_id === eid).reverse();
+  const calls = st2.agent_calls.filter((c) => c.event_id === eid).reverse();
+  $("stores").innerHTML = `
+    <div class="store d-profile"><h4><span class="tag">profile</span> Customer 360</h4>
+      ${prof ? `<div><span class="k">${esc(prof.customer_id)}</span> · ${prof.order_count} orders · ${Number(prof.lifetime_value).toFixed(2)} lifetime</div>
+      <div class="chipline">${JSON.parse(prof.segments || "[]").map((s) => `<span class="chip">${esc(s)}</span>`).join("")}</div>` : '<div class="k">No profile yet.</div>'}
+      <div class="row"><span class="k">Profile writes for this event:</span> <b>${upserts.length}</b></div>
+      <div class="row"><span class="k">Segment attempts:</span> <b>${segs.length ? Math.max(...segs.map((s) => s.attempt)) : 0}</b>${segs.length ? ` · last by ${esc(segs[segs.length-1].worker)}` : ""}</div></div>
+    <div class="store d-journeys"><h4><span class="tag">journeys</span> Agent calls</h4>
+      <div class="big">${calls.length}</div><div class="k">model calls for this event</div>
+      ${calls.map((c) => `<div class="row">${esc(c.mode)} · ${esc(c.offer_id || "?")} by ${esc(c.channel || "?")} · <span class="${c.accepted ? "st-sent" : "st-bad"}">${c.accepted ? "accepted" : "rejected"}</span></div>`).join("")}</div>
+    <div class="store d-offers"><h4><span class="tag">offers</span> Code ledger</h4>
+      ${codes.length ? codes.map((c) => `<div><b class="mono">${esc(c.code)}</b></div><div><span class="st-${esc(c.status)}">${esc(c.status)}</span>${c.reason ? ` · ${esc(c.reason)}` : ""}</div><div class="k">${esc(c.worker)}</div>`).join("") : '<div class="k">No code reserved.</div>'}</div>
+    <div class="store d-activation"><h4><span class="tag">activation</span> Provider calls</h4>
+      ${lambdaBlock(run) || `<div class="big">${msgs.filter((m) => m.status === "sent").length}</div><div class="k">messages sent for this event</div>`}
+      ${msgs.map((m) => `<div class="row">#${m.attempt} ${esc(m.channel)} · <span class="${m.status === "sent" ? "st-sent" : "st-bad"}">${esc(m.status)}</span></div>`).join("")}
+      ${msgs.filter((m) => m.status === "sent").map((m) => `<div class="row"><b>${esc(m.subject)}</b><br>${esc(m.body)}</div>`).join("")}</div>`;
+
+  // runs
+  $("runs").innerHTML = S.runs.map((r) => `
+    <tr class="${run && r.id === run.id ? "sel" : ""}" onclick="pinned='${esc(r.id)}';render()">
+      <td class="mono">${esc(r.id)}</td><td>${esc(r.status)}</td><td>${esc(r.progress && r.progress.outcome ? r.progress.outcome : (r.status === "RUNNING" ? "in progress" : "none"))}</td>
+      <td>${new Date(r.start * 1000).toLocaleTimeString()}</td></tr>`).join("");
+}
+
+// The Send step shows its retries while the provider throttles it.
+function stepDetail(run, s) {
+  if (s.key === "send" && s.status === "running") {
+    const thr = S.stores.messages.filter((m) => m.event_id === run.id && m.status !== "sent");
+    if (thr.length) {
+      const last = thr.reduce((a, m) => (m.attempt > a.attempt ? m : a));
+      return `attempt ${last.attempt}: provider said ${String(last.status).includes("429") ? "429" : last.status}, retrying`;
+    }
+  }
+  return s.detail;
+}
+
+// Present mode hides the beat descriptions so every button fits. It turns on by itself
+// when the rail would scroll; p toggles it, ?present forces it on and ?present=0 off.
+// If it still doesn't fit, the beat titles go too (hover a number for its title).
+let presentOverride = null;
+for (const h of document.querySelectorAll(".scn h3")) {
+  const t = document.createElement("span");
+  t.className = "t";
+  while (h.childNodes.length > 1) t.appendChild(h.childNodes[1]);
+  h.appendChild(t);
+  h.title = t.textContent;
+}
+function applyPresent() {
+  const q = new URLSearchParams(location.search);
+  const b = document.body, r = $("rail");
+  const fits = () => r.scrollHeight <= r.clientHeight + 1;
+  for (const c of document.querySelectorAll(".scn")) {
+    const ctl = c.querySelector(".ctl");
+    c.classList.toggle("info", !ctl || ctl.style.display === "none");
+  }
+  b.classList.remove("present", "tight");
+  let on = presentOverride;
+  if (on === null && q.has("present")) on = q.get("present") !== "0";
+  if (on === false) return;
+  if (on === null && fits()) return;
+  b.classList.add("present");
+  if (!fits()) b.classList.add("tight");
+}
+window.addEventListener("resize", applyPresent);
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "p" || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+  presentOverride = !document.body.classList.contains("present");
+  applyPresent();
+});
+applyPresent();
+
+// Beat 8 live: where the send ran, from the send Workflow's Event History (no Query, so no invoke).
+function lambdaBlock(run) {
+  if (!run || !S.lambda.available) return "";
+  const p = run.progress, send = p ? p.steps.find((s) => s.key === "send") : null;
+  const L = run.lambda;
+  if (L && L.on_lambda) {
+    return `<div class="row"><b>Ran on AWS Lambda</b> · ${esc(L.version || "")}<br><span class="k">Worker</span> <span class="mono">${esc(L.identity || "?")}</span><br><span class="k">First task after</span> <b>${L.first_task} s</b> · <span class="k">send done in</span> <b>${L.total} s</b></div>`;
+  }
+  if (send && send.status === "running" && S.toggles.activation_on_lambda) {
+    return '<div class="row"><b>Waiting for Lambda</b> · Temporal Cloud invokes the function; a cold start takes a few seconds.</div>';
+  }
+  return "";
+}
+
+async function tick() {
+  try {
+    const first = !S;
+    const r = await fetch("/api/state"); S = await r.json(); render();
+    if (first) applyPresent();
+  }
+  catch (e) { flash("Dashboard API not reachable: " + e); }
+  setTimeout(tick, 1000);
+}
+tick();
+</script>
+</body>
+</html>

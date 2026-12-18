@@ -1,0 +1,149 @@
+# Four domains as Kubernetes Deployments. Each one is the same image with a different
+# DOMAIN; scale one domain by changing its replicas. The activation Deployment serves
+# the ActivationService Nexus handler; deploy/lambda/ can run its send Workflow and
+# Activity on AWS Lambda instead.
+#
+# Settings shown: a Namespace per domain (NS_*) and no NAME_PREFIX, so the Task Queues are
+# journeys, profile, offers and activation, and the Endpoints are profile-endpoint,
+# offers-endpoint and activation-endpoint. You can also start with one Namespace for all
+# four domains (leave NS_* unset); the code is the same. Create the Endpoints first, each
+# targeting its domain's Namespace and Task Queue, with the journeys Namespace allowed.
+#
+# kubectl create secret generic temporal-cloud --from-literal=api-key=...
+# kubectl apply -f deploy/k8s/workers.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: temporal-config
+data:
+  TEMPORAL_ADDRESS: "<region>.<cloud-provider>.api.temporal.io:7233"
+  NS_JOURNEYS: "journeys.<account-id>"
+  NS_PROFILE: "profile.<account-id>"
+  NS_OFFERS: "offers.<account-id>"
+  NS_ACTIVATION: "activation.<account-id>"
+  MODEL_MODE: "bedrock"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: journeys-worker
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: journeys-worker}}
+  template:
+    metadata: {labels: {app: journeys-worker}}
+    spec:
+      serviceAccountName: journeys-worker  # IAM role with Bedrock access, through your cluster's workload identity
+      containers:
+        - name: worker
+          image: <account-id>.dkr.ecr.<region>.amazonaws.com/modular-monolith-demo:1
+          env:
+            - {name: DOMAIN, value: journeys}
+            - {name: TEMPORAL_API_KEY, valueFrom: {secretKeyRef: {name: temporal-cloud, key: api-key}}}
+          envFrom: [{configMapRef: {name: temporal-config}}]
+          resources: {requests: {cpu: 250m, memory: 256Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: profile-worker
+spec:
+  replicas: 3
+  selector: {matchLabels: {app: profile-worker}}
+  template:
+    metadata: {labels: {app: profile-worker}}
+    spec:
+      containers:
+        - name: worker
+          image: <account-id>.dkr.ecr.<region>.amazonaws.com/modular-monolith-demo:1
+          env:
+            - {name: DOMAIN, value: profile}
+            - {name: TEMPORAL_API_KEY, valueFrom: {secretKeyRef: {name: temporal-cloud, key: api-key}}}
+          envFrom: [{configMapRef: {name: temporal-config}}]
+          resources: {requests: {cpu: 250m, memory: 256Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: offers-worker
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: offers-worker}}
+  template:
+    metadata: {labels: {app: offers-worker}}
+    spec:
+      containers:
+        - name: worker
+          image: <account-id>.dkr.ecr.<region>.amazonaws.com/modular-monolith-demo:1
+          env:
+            - {name: DOMAIN, value: offers}
+            - {name: TEMPORAL_API_KEY, valueFrom: {secretKeyRef: {name: temporal-cloud, key: api-key}}}
+          envFrom: [{configMapRef: {name: temporal-config}}]
+          resources: {requests: {cpu: 250m, memory: 256Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: activation-worker
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: activation-worker}}
+  template:
+    metadata: {labels: {app: activation-worker}}
+    spec:
+      containers:
+        - name: worker
+          image: <account-id>.dkr.ecr.<region>.amazonaws.com/modular-monolith-demo:1
+          env:
+            - {name: DOMAIN, value: activation}
+            - {name: TEMPORAL_API_KEY, valueFrom: {secretKeyRef: {name: temporal-cloud, key: api-key}}}
+          envFrom: [{configMapRef: {name: temporal-config}}]
+          resources: {requests: {cpu: 250m, memory: 256Mi}}
+---
+# The GPU pool (beat 9): the same image, serving only the journeys-gpu Task Queue, placed on
+# GPU nodes. In this repo the re-rank step is a stand-in (a rule and a short pause), not a
+# model; swap in your model in src/domains/journeys/gpu.py. Needs a GPU node group and the
+# NVIDIA device plugin in the cluster.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: journeys-gpu-worker
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: journeys-gpu-worker}}
+  template:
+    metadata: {labels: {app: journeys-gpu-worker}}
+    spec:
+      nodeSelector: {nvidia.com/gpu.present: "true"}
+      tolerations: [{key: nvidia.com/gpu, operator: Exists, effect: NoSchedule}]
+      containers:
+        - name: worker
+          image: <account-id>.dkr.ecr.<region>.amazonaws.com/modular-monolith-demo:1
+          env:
+            - {name: DOMAIN, value: gpu}
+            - {name: TEMPORAL_API_KEY, valueFrom: {secretKeyRef: {name: temporal-cloud, key: api-key}}}
+          envFrom: [{configMapRef: {name: temporal-config}}]
+          resources: {limits: {nvidia.com/gpu: 1}}
+---
+# Grouping, as an alternative to the four Deployments above: one Deployment serves three
+# domains and activation keeps its own. Calls between the grouped domains still go through
+# Nexus; grouping saves processes, not calls. Apply this instead of the journeys, profile
+# and offers Deployments, not alongside them.
+#
+# apiVersion: apps/v1
+# kind: Deployment
+# metadata:
+#   name: core-worker
+# spec:
+#   replicas: 2
+#   selector: {matchLabels: {app: core-worker}}
+#   template:
+#     metadata: {labels: {app: core-worker}}
+#     spec:
+#       containers:
+#         - name: worker
+#           image: <account-id>.dkr.ecr.<region>.amazonaws.com/modular-monolith-demo:1
+#           env:
+#             - {name: DOMAIN, value: "journeys,profile,offers"}
+#             - {name: TEMPORAL_API_KEY, valueFrom: {secretKeyRef: {name: temporal-cloud, key: api-key}}}
+#           envFrom: [{configMapRef: {name: temporal-config}}]

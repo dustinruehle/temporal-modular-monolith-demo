@@ -1,0 +1,32 @@
+[project]
+name = "modular-monolith-demo"
+version = "0.1.0"
+description = "Write it like a monolith, run it distributed: four domains, one code base, Temporal Nexus between Namespaces"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+    "temporalio==1.38.0",
+    "nexus-rpc>=1.6",
+    "strands-agents[anthropic]>=1.69",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3", "pytest-asyncio>=0.24", "ruff>=0.8"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

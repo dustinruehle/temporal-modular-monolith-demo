@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" role="img" aria-label="The repo story in three steps: draw the boundaries, keep remote calls visible, choose the deployment.">
+<rect width="1200" height="440" rx="14" fill="#17131F"/>
+<text x="24" y="44" fill="#F4F1FB" style="font-family:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;font-size:24px;font-weight:600">One repo, explicit boundaries, your choice of deployment</text>
+<rect x="24" y="70" width="368" height="260" rx="12" fill="#211B2D" stroke="#8E6BE6" stroke-width="2"/>
+<circle cx="54" cy="104" r="16" fill="#8E6BE6"/>
+<text x="54" y="110" text-anchor="middle" fill="#17131F" style="font-family:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;font-size:18px;font-weight:700">1</text>
+<text x="80" y="111" fill="#F4F1FB" style="font-family:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;font-size:21px;font-weight:600">Draw the boundaries</text>
+<text x="44" y="156" fill="#F4F1FB" style="font-family:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;font-size:17px">One repo, four domain folders.</text>
+<text x="44" y="182" fill="#F4F1FB" style="font-family:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;font-size:17px">Each domain publishes a contract.</text>
+<text x="44" y="208" fill="#F4F1FB" style="font-family:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;font-size:17px">No domain imports another.</text>
+<rect x="40" y="268" width="336" height="38" rx="6" fill="#17131F"/>
+<text x="52" y="293" fill="#8E6BE6" style="font-family:'JetBrains Mono',Menlo,monospace;font-variant-ligatures:none;font-size:14.5px">src/contracts/services.py</text>
+<rect x="412" y="70" width="368" height="260" rx="12" fill="#211B2D" stroke="#F0805E" stroke-width="2"/>
+<circle cx="442" cy="104" r="16" fill="#F0805E"/>
+<text x="442" y="110" text-anchor="middle" fill="#17131F" style="font-family:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;font-size:18px;font-weight:700">2</text>
+<text x="468" y="111" fill="#F4F1FB" style="font-family:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;font-size:21px;font-weight:600">Keep remote calls visible</text>
+<text x="432" y="156" fill="#F4F1FB" style="font-family:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;font-size:17px">A call to another domain is a</text>
+<text x="432" y="182" fill="#F4F1FB" style="font-family:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;font-size:17px">Nexus Operation, with a timeout</text>
+<text x="432" y="208" fill="#F4F1FB" style="font-family:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;font-size:17px">and its own history. Inside a</text>
+<text x="432" y="234" fill="#F4F1FB" style="font-family:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;font-size:17px">domain, it's an Activity.</text>
+<rect x="428" y="268" width="336" height="38" rx="6" fill="#17131F"/>
+<text x="440" y="293" fill="#F0805E" style="font-family:'JetBrains Mono',Menlo,monospace;font-variant-ligatures:none;font-size:14.5px">profile_svc.execute_operation(</text>
+<rect x="800" y="70" width="368" height="260" rx="12" fill="#211B2D" stroke="#5FBE97" stroke-width="2"/>
+<circle cx="830" cy="104" r="16" fill="#5FBE97"/>
+<text x="830" y="110" text-anchor="middle" fill="#17131F" style="font-family:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;font-size:18px;font-weight:700">3</text>
+<text x="856" y="111" fill="#F4F1FB" style="font-family:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;font-size:21px;font-weight:600">Choose the deployment</text>
+<text x="820" y="156" fill="#F4F1FB" style="font-family:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;font-size:17px">Same code, one flag: all in one</text>
+<text x="820" y="182" fill="#F4F1FB" style="font-family:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;font-size:17px">process, a few grouped, or one</text>
+<text x="820" y="208" fill="#F4F1FB" style="font-family:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;font-size:17px">per domain. Move a domain out</text>
+<text x="820" y="234" fill="#F4F1FB" style="font-family:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;font-size:17px">when it grows.</text>
+<rect x="816" y="268" width="336" height="38" rx="6" fill="#17131F"/>
+<text x="828" y="293" fill="#5FBE97" style="font-family:'JetBrains Mono',Menlo,monospace;font-variant-ligatures:none;font-size:14.5px">--domain journeys,profile,offers</text>
+<rect x="24" y="348" width="1152" height="68" rx="12" fill="#211B2D" stroke="#E9B23A" stroke-width="2"/>
+<text x="44" y="376" fill="#E9B23A" style="font-family:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;font-size:17px;font-weight:600">Under all three: Temporal keeps the state, retries, timers and recovery.</text>
+<text x="44" y="402" fill="#F4F1FB" style="font-family:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;font-size:16px">Proof in step 3: kill one domain’s process mid-step. The journey waits, then resumes. No recovery code.</text>
+</svg>

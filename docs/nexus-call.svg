@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="One Nexus call, step 5 of the journey. Left, the journeys Namespace: CustomerEventWorkflow calls OffersService.reserve_code through the Endpoint name offers-endpoint; its history records NexusOperationScheduled, Started and Completed. Middle, the Nexus Endpoint offers-endpoint targets the offers Namespace and Task Queue. Right, the offers Namespace: the offers Worker&#x27;s handler starts ReserveCodeWorkflow with ID reserve- plus the event ID, which runs the reserve_code Activity against the code ledger. The result, the code, returns to the journey. Notes: the caller doesn&#x27;t know where offers runs; either side can restart; the Web UI&#x27;s Nexus Links tab links the two.">
+<title>One Nexus call, up close</title>
+<style>
+.h{font:600 34px Fraunces,Georgia,'Times New Roman',serif;fill:#F4F1FB}
+.sub{font:18px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#B4AECA}
+.t{font:700 20px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#F4F1FB}
+.t2{font:700 17px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#F4F1FB}
+.b{font:15.5px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#B4AECA}
+.bs{font:14px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#B4AECA}
+.bt{font:15.5px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#F4F1FB}
+.cap{font:700 13px 'JetBrains Mono',Menlo,Consolas,monospace;letter-spacing:1.2px}
+.m{font:500 13.5px 'JetBrains Mono',Menlo,Consolas,monospace;fill:#F4F1FB;font-variant-ligatures:none}
+.mx{font:500 12.5px 'JetBrains Mono',Menlo,Consolas,monospace;fill:#F4F1FB;font-variant-ligatures:none}
+.mc{font:500 13.5px 'JetBrains Mono',Menlo,Consolas,monospace;fill:#F4F1FB;font-variant-ligatures:none}
+.ms{font:500 12.5px 'JetBrains Mono',Menlo,Consolas,monospace;fill:#B4AECA;font-variant-ligatures:none}
+.zone{font:700 21px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#F4F1FB}
+.lbl{font:600 15px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif}
+.num{font:800 15px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#17131F}
+</style>
+<rect width="1600" height="900" fill="#17131F"/>
+<defs><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B4AECA"/></marker><marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8E6BE6"/></marker><marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#F0805E"/></marker><marker id="at" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#F4F1FB"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5FBE97"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E9B23A"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5B9BE6"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3FB6C9"/></marker><marker id="aj" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9B7CF0"/></marker><marker id="ag2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B9A2F5"/></marker></defs>
+<text x="48" y="62" class="h">One Nexus call, up close</text><text x="48" y="96" class="sub">Step 5, Reserve an offer code: the journey calls the offers domain through its contract.</text>
+<rect x="40" y="150" width="470" height="400" rx="16" fill="#1E1830" stroke="#9B7CF0" stroke-width="2"/>
+<text x="64" y="188" class="zone">journeys Namespace</text>
+<rect x="64" y="214" width="422" height="196" rx="10" fill="#241C33" stroke="#9B7CF0" stroke-width="1.5"/>
+<text x="84" y="246" class="m">CustomerEventWorkflow</text>
+<text x="84" y="278" class="ms" fill="#F4F1FB">offers_svc.execute_operation(</text><text x="84" y="299" class="ms" fill="#F4F1FB">  OffersService.reserve_code,</text><text x="84" y="320" class="ms" fill="#F4F1FB">  ReserveRequest(...))</text>
+<text x="84" y="362" class="bs">Holds only the contract and an</text><text x="84" y="382" class="bs">Endpoint name: offers-endpoint.</text>
+<text x="64" y="446" class="bs">Its history records the call:</text>
+<text x="64" y="474" class="ms" fill="#F4F1FB">NexusOperationScheduled</text><text x="64" y="496" class="ms" fill="#F4F1FB">NexusOperationStarted</text><text x="64" y="518" class="ms" fill="#F4F1FB">NexusOperationCompleted</text>
+<rect x="590" y="230" width="400" height="240" rx="14" fill="#241C33" stroke="#F0805E" stroke-width="2"/>
+<text x="612" y="266" class="zone">Nexus Endpoint</text>
+<text x="612" y="296" class="m">offers-endpoint</text>
+<text x="612" y="332" class="b">Target: the offers Namespace and</text><text x="612" y="354" class="b">the offers Task Queue.</text><text x="612" y="376" class="b">On Temporal Cloud, it also names</text><text x="612" y="398" class="b">the Namespaces allowed to call it.</text>
+<rect x="1070" y="150" width="490" height="400" rx="16" fill="#1E1830" stroke="#E9B23A" stroke-width="2"/>
+<text x="1094" y="188" class="zone">offers Namespace</text>
+<rect x="1094" y="214" width="442" height="98" rx="10" fill="#241C33" stroke="#E9B23A" stroke-width="1.5"/>
+<text x="1114" y="244" class="ms" fill="#F4F1FB">offers Worker: OffersServiceHandler</text>
+<text x="1114" y="270" class="bs">Polls the offers Task Queue. reserve_code</text><text x="1114" y="290" class="bs">starts a Workflow with ID reserve-&lt;event&gt;.</text>
+<rect x="1094" y="332" width="442" height="92" rx="10" fill="#241C33" stroke="#E9B23A" stroke-width="1.5"/>
+<text x="1114" y="362" class="m">ReserveCodeWorkflow</text>
+<text x="1114" y="390" class="bs">runs the Activity reserve_code: one event,</text>
+<text x="1114" y="410" class="bs">one code. Retries stay in this history.</text>
+<rect x="1094" y="444" width="442" height="82" rx="10" fill="#241C33" stroke="#B4AECA" stroke-width="1.5"/>
+<text x="1114" y="474" class="t2">Code ledger</text>
+<text x="1114" y="500" class="bs">The offers domain's own store.</text>
+<path d="M510,300 H584" fill="none" stroke="#F0805E" stroke-width="2" marker-end="url(#ac)"/>
+<text x="547" y="288" class="lbl" text-anchor="middle" fill="#F0805E">call</text>
+<path d="M990,300 H1088" fill="none" stroke="#F0805E" stroke-width="2" marker-end="url(#ac)"/>
+<text x="1039" y="288" class="lbl" text-anchor="middle" fill="#F0805E">routes</text>
+<text x="1030" y="322" class="bs" text-anchor="middle">Worker</text>
+<text x="1030" y="340" class="bs" text-anchor="middle">polls</text>
+<path d="M1315,312 V326" fill="none" stroke="#E9B23A" stroke-width="2" marker-end="url(#ao)"/>
+<path d="M1315,424 V438" fill="none" stroke="#B4AECA" stroke-width="2" marker-end="url(#am)"/>
+<path d="M1110,552 C1010,622 620,622 520,556" fill="none" stroke="#5FBE97" stroke-width="2" marker-end="url(#ag)"/>
+<text x="800" y="638" class="lbl" text-anchor="middle" fill="#5FBE97">result: Reservation (the code), back to the journey</text>
+<rect x="40" y="660" width="494" height="150" rx="12" fill="#241C33" stroke="#3A3350" stroke-width="1.5"/>
+<text x="62" y="698" class="t2">What the caller doesn't know</text>
+<text x="62" y="732" class="b">Where offers runs, in which</text><text x="62" y="756" class="b">Namespace, or in how many</text><text x="62" y="780" class="b">processes.</text>
+<rect x="553" y="660" width="494" height="150" rx="12" fill="#241C33" stroke="#3A3350" stroke-width="1.5"/>
+<text x="575" y="698" class="t2">Why it survives a crash</text>
+<text x="575" y="732" class="b">Either side can restart. The call</text><text x="575" y="756" class="b">and its result are in history, so</text><text x="575" y="780" class="b">the journey picks up where it was.</text>
+<rect x="1066" y="660" width="494" height="150" rx="12" fill="#241C33" stroke="#3A3350" stroke-width="1.5"/>
+<text x="1088" y="698" class="t2">Where to look</text>
+<text x="1088" y="732" class="b">In the Web UI, the Nexus Operation</text><text x="1088" y="756" class="b">events in the journey link to the handler</text><text x="1088" y="780" class="b">Workflow in the offers Namespace.</text>
+</svg>

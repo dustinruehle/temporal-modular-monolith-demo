@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="The journey for one customer event, eight steps in two rows. Row one: event in from the stream (journeys; Workflow ID is the event ID), profile and segments (profile domain over Nexus), re-rank offers on the GPU pool (optional), agent picks the next message (journeys, one Activity). Row two: reserve an offer code (offers over Nexus), send email or SMS (activation over Nexus), wait for a click or the timer (journeys), redeem or release the code (offers over Nexus). A dashed line from the send to the last step: if the recipient is unsubscribed, skip the wait and release the code.">
+<title>The journey for one customer event</title>
+<style>
+.h{font:600 34px Fraunces,Georgia,'Times New Roman',serif;fill:#F4F1FB}
+.sub{font:18px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#B4AECA}
+.t{font:700 20px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#F4F1FB}
+.t2{font:700 17px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#F4F1FB}
+.b{font:15.5px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#B4AECA}
+.bs{font:14px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#B4AECA}
+.bt{font:15.5px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#F4F1FB}
+.cap{font:700 13px 'JetBrains Mono',Menlo,Consolas,monospace;letter-spacing:1.2px}
+.m{font:500 13.5px 'JetBrains Mono',Menlo,Consolas,monospace;fill:#F4F1FB;font-variant-ligatures:none}
+.mx{font:500 12.5px 'JetBrains Mono',Menlo,Consolas,monospace;fill:#F4F1FB;font-variant-ligatures:none}
+.mc{font:500 13.5px 'JetBrains Mono',Menlo,Consolas,monospace;fill:#F4F1FB;font-variant-ligatures:none}
+.ms{font:500 12.5px 'JetBrains Mono',Menlo,Consolas,monospace;fill:#B4AECA;font-variant-ligatures:none}
+.zone{font:700 21px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#F4F1FB}
+.lbl{font:600 15px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif}
+.num{font:800 15px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#17131F}
+</style>
+<rect width="1600" height="900" fill="#17131F"/>
+<defs><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B4AECA"/></marker><marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8E6BE6"/></marker><marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#F0805E"/></marker><marker id="at" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#F4F1FB"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5FBE97"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E9B23A"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5B9BE6"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3FB6C9"/></marker><marker id="aj" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9B7CF0"/></marker><marker id="ag2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B9A2F5"/></marker></defs>
+<text x="48" y="62" class="h">The journey for one customer event</text><text x="48" y="96" class="sub">One Workflow, read left to right. Four domains; three of them are called via Nexus.</text>
+<rect x="48" y="150" width="352" height="214" rx="14" fill="#241C33" stroke="#9B7CF0" stroke-width="2"/>
+<rect x="49" y="151" width="350" height="9" rx="4" fill="#9B7CF0"/>
+<circle cx="82" cy="198" r="15" fill="#9B7CF0"/><text x="82" y="203.5" class="num" text-anchor="middle">1</text>
+<text x="108" y="203" class="cap" fill="#9B7CF0">JOURNEYS</text>
+<text x="70" y="246" class="t">Event in from the stream</text>
+<text x="70" y="283" class="b">Workflow ID = event ID, so a</text><text x="70" y="305" class="b">duplicate event is refused</text>
+<rect x="430" y="150" width="352" height="214" rx="14" fill="#241C33" stroke="#3FB6C9" stroke-width="2"/>
+<rect x="431" y="151" width="350" height="9" rx="4" fill="#3FB6C9"/>
+<circle cx="464" cy="198" r="15" fill="#3FB6C9"/><text x="464" y="203.5" class="num" text-anchor="middle">2</text>
+<text x="490" y="203" class="cap" fill="#3FB6C9">PROFILE</text>
+<text x="760" y="203" class="lbl" text-anchor="end" fill="#F0805E">via Nexus</text>
+<text x="452" y="246" class="t">Profile and segments</text>
+<text x="452" y="283" class="b">Customer 360: update, then segments.</text><text x="452" y="305" class="b">Heartbeats; a retry resumes.</text>
+<rect x="812" y="150" width="352" height="214" rx="14" fill="#241C33" stroke="#B9A2F5" stroke-width="2" stroke-dasharray="7 6"/>
+<rect x="813" y="151" width="350" height="9" rx="4" fill="#B9A2F5"/>
+<circle cx="846" cy="198" r="15" fill="#B9A2F5"/><text x="846" y="203.5" class="num" text-anchor="middle">3</text>
+<text x="872" y="203" class="cap" fill="#B9A2F5">GPU POOL</text>
+<text x="1142" y="203" class="lbl" text-anchor="end" fill="#8B84A3">optional</text>
+<text x="834" y="246" class="t">Re-rank offers on the</text><text x="834" y="271" class="t">GPU pool</text>
+<text x="834" y="308" class="b">Its own Task Queue and Workers,</text><text x="834" y="330" class="b">only when the event asks for it</text>
+<rect x="1194" y="150" width="352" height="214" rx="14" fill="#241C33" stroke="#9B7CF0" stroke-width="2"/>
+<rect x="1195" y="151" width="350" height="9" rx="4" fill="#9B7CF0"/>
+<circle cx="1228" cy="198" r="15" fill="#9B7CF0"/><text x="1228" y="203.5" class="num" text-anchor="middle">4</text>
+<text x="1254" y="203" class="cap" fill="#9B7CF0">JOURNEYS</text>
+<text x="1216" y="246" class="t">Agent picks the next message</text>
+<text x="1216" y="283" class="b">One Activity. Code checks the answer;</text><text x="1216" y="305" class="b">3 tries, then a safe default.</text>
+<rect x="48" y="478" width="352" height="214" rx="14" fill="#241C33" stroke="#E9B23A" stroke-width="2"/>
+<rect x="49" y="479" width="350" height="9" rx="4" fill="#E9B23A"/>
+<circle cx="82" cy="526" r="15" fill="#E9B23A"/><text x="82" y="531.5" class="num" text-anchor="middle">5</text>
+<text x="108" y="531" class="cap" fill="#E9B23A">OFFERS</text>
+<text x="378" y="531" class="lbl" text-anchor="end" fill="#F0805E">via Nexus</text>
+<text x="70" y="574" class="t">Reserve an offer code</text>
+<text x="70" y="611" class="b">One event, one code: a retry</text><text x="70" y="633" class="b">returns the same code</text>
+<rect x="430" y="478" width="352" height="214" rx="14" fill="#241C33" stroke="#5B9BE6" stroke-width="2"/>
+<rect x="431" y="479" width="350" height="9" rx="4" fill="#5B9BE6"/>
+<circle cx="464" cy="526" r="15" fill="#5B9BE6"/><text x="464" y="531.5" class="num" text-anchor="middle">6</text>
+<text x="490" y="531" class="cap" fill="#5B9BE6">ACTIVATION</text>
+<text x="760" y="531" class="lbl" text-anchor="end" fill="#F0805E">via Nexus</text>
+<text x="452" y="574" class="t">Send email or SMS</text>
+<text x="452" y="611" class="b">Provider 429: retries with backoff.</text><text x="452" y="633" class="b">Rate cap on its Task Queue.</text>
+<rect x="812" y="478" width="352" height="214" rx="14" fill="#241C33" stroke="#9B7CF0" stroke-width="2"/>
+<rect x="813" y="479" width="350" height="9" rx="4" fill="#9B7CF0"/>
+<circle cx="846" cy="526" r="15" fill="#9B7CF0"/><text x="846" y="531.5" class="num" text-anchor="middle">7</text>
+<text x="872" y="531" class="cap" fill="#9B7CF0">JOURNEYS</text>
+<text x="834" y="574" class="t">Wait for a click or the timer</text>
+<text x="834" y="611" class="b">A durable timer (45 s in the demo).</text><text x="834" y="633" class="b">The click arrives as a Signal.</text>
+<rect x="1194" y="478" width="352" height="214" rx="14" fill="#241C33" stroke="#E9B23A" stroke-width="2"/>
+<rect x="1195" y="479" width="350" height="9" rx="4" fill="#E9B23A"/>
+<circle cx="1228" cy="526" r="15" fill="#E9B23A"/><text x="1228" y="531.5" class="num" text-anchor="middle">8</text>
+<text x="1254" y="531" class="cap" fill="#E9B23A">OFFERS</text>
+<text x="1524" y="531" class="lbl" text-anchor="end" fill="#F0805E">via Nexus</text>
+<text x="1216" y="574" class="t">Redeem or release the code</text>
+<text x="1216" y="611" class="b">Clicked: redeemed.</text><text x="1216" y="633" class="b">Timer fired: released.</text>
+<path d="M402,257.0 H426" fill="none" stroke="#B4AECA" stroke-width="2" marker-end="url(#am)"/>
+<path d="M784,257.0 H808" fill="none" stroke="#B4AECA" stroke-width="2" marker-end="url(#am)"/>
+<path d="M1166,257.0 H1190" fill="none" stroke="#B4AECA" stroke-width="2" marker-end="url(#am)"/>
+<path d="M402,585.0 H426" fill="none" stroke="#B4AECA" stroke-width="2" marker-end="url(#am)"/>
+<path d="M784,585.0 H808" fill="none" stroke="#B4AECA" stroke-width="2" marker-end="url(#am)"/>
+<path d="M1166,585.0 H1190" fill="none" stroke="#B4AECA" stroke-width="2" marker-end="url(#am)"/>
+<path d="M1370.0,366 V421 H224.0 V474" fill="none" stroke="#B4AECA" stroke-width="2" marker-end="url(#am)"/>
+<path d="M606.0,694 V744 H1370.0 V698" fill="none" stroke="#F0805E" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#ac)"/>
+<text x="988.0" y="776" class="lbl" text-anchor="middle" fill="#F0805E">Unsubscribed at the send: skip the wait and release the code (compensation, the Saga).</text>
+<rect x="48" y="849" width="16" height="16" rx="4" fill="#9B7CF0"/>
+<text x="72" y="862" class="bs">journeys</text>
+<rect x="162.8" y="849" width="16" height="16" rx="4" fill="#3FB6C9"/>
+<text x="186.8" y="862" class="bs">profile (Customer 360)</text>
+<rect x="384.0" y="849" width="16" height="16" rx="4" fill="#E9B23A"/>
+<text x="408.0" y="862" class="bs">offers</text>
+<rect x="483.6" y="849" width="16" height="16" rx="4" fill="#5B9BE6"/>
+<text x="507.6" y="862" class="bs">activation</text>
+<rect x="613.6" y="849" width="16" height="16" rx="4" fill="#B9A2F5"/>
+<text x="637.6" y="862" class="bs">GPU pool, optional</text>
+<text x="1552" y="862" class="bs" text-anchor="end">Color: the domain that runs the step. Step names match the dashboard.</text>
+</svg>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Production on AWS. Left, Company AWS account: a Kinesis stream read by an event starter Lambda function, which starts each Workflow with the event ID as its ID; Workers on Kubernetes for journeys, profile, offers and activation&#x27;s Nexus handler, which poll Temporal Cloud outbound and call the model provider (Bedrock in the demo); a Lambda Worker for activation&#x27;s send, in Public Preview, which Temporal Cloud invokes when work waits, through an IAM role the company grants; it sends through the company&#x27;s email and SMS provider. Right, Temporal Cloud: one Namespace or one per domain, three Nexus Endpoints, Workflow state and history, Task Queues and timers.">
+<title>Where it runs on AWS</title>
+<style>
+.h{font:600 34px Fraunces,Georgia,'Times New Roman',serif;fill:#F4F1FB}
+.sub{font:18px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#B4AECA}
+.t{font:700 20px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#F4F1FB}
+.t2{font:700 17px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#F4F1FB}
+.b{font:15.5px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#B4AECA}
+.bs{font:14px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#B4AECA}
+.bt{font:15.5px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#F4F1FB}
+.cap{font:700 13px 'JetBrains Mono',Menlo,Consolas,monospace;letter-spacing:1.2px}
+.m{font:500 13.5px 'JetBrains Mono',Menlo,Consolas,monospace;fill:#F4F1FB;font-variant-ligatures:none}
+.mx{font:500 12.5px 'JetBrains Mono',Menlo,Consolas,monospace;fill:#F4F1FB;font-variant-ligatures:none}
+.mc{font:500 13.5px 'JetBrains Mono',Menlo,Consolas,monospace;fill:#F4F1FB;font-variant-ligatures:none}
+.ms{font:500 12.5px 'JetBrains Mono',Menlo,Consolas,monospace;fill:#B4AECA;font-variant-ligatures:none}
+.zone{font:700 21px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#F4F1FB}
+.lbl{font:600 15px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif}
+.num{font:800 15px 'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;fill:#17131F}
+</style>
+<rect width="1600" height="900" fill="#17131F"/>
+<defs><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B4AECA"/></marker><marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8E6BE6"/></marker><marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#F0805E"/></marker><marker id="at" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#F4F1FB"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5FBE97"/></marker><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E9B23A"/></marker><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5B9BE6"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#3FB6C9"/></marker><marker id="aj" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9B7CF0"/></marker><marker id="ag2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B9A2F5"/></marker></defs>
+<text x="48" y="62" class="h">Where it runs on AWS</text><text x="48" y="96" class="sub">Same code as the demo. Workers stay in the company's account; Temporal Cloud holds state and history.</text>
+<rect x="40" y="150" width="1000" height="718" rx="18" fill="none" stroke="#8B84A3" stroke-width="1.5" stroke-dasharray="7 6"/>
+<text x="72" y="192" class="zone">Company AWS account</text>
+<rect x="1120" y="150" width="440" height="480" rx="18" fill="#1E1830" stroke="#8E6BE6" stroke-width="2"/>
+<text x="1340" y="196" class="zone" text-anchor="middle">Temporal Cloud</text>
+<rect x="1150" y="240" width="380" height="72" rx="10" fill="#241C33" stroke="#8E6BE6" stroke-width="1.5"/>
+<text x="1340" y="282" class="bt" text-anchor="middle">One Namespace, or one per domain</text>
+<rect x="1150" y="336" width="380" height="72" rx="10" fill="#241C33" stroke="#8E6BE6" stroke-width="1.5"/>
+<text x="1340" y="378" class="bt" text-anchor="middle">Three Nexus Endpoints</text>
+<rect x="1150" y="432" width="380" height="72" rx="10" fill="#241C33" stroke="#8E6BE6" stroke-width="1.5"/>
+<text x="1340" y="474" class="bt" text-anchor="middle">Workflow state and history</text>
+<rect x="1150" y="528" width="380" height="72" rx="10" fill="#241C33" stroke="#8E6BE6" stroke-width="1.5"/>
+<text x="1340" y="570" class="bt" text-anchor="middle">Task Queues and timers</text>
+<rect x="76" y="232" width="290" height="92" rx="12" fill="#241C33" stroke="#8E6BE6" stroke-width="1.5"/>
+<text x="221.0" y="268" class="t" text-anchor="middle">Kinesis stream</text>
+<text x="221.0" y="296" class="b" text-anchor="middle">customer events</text>
+<rect x="76" y="420" width="290" height="100" rx="12" fill="#241C33" stroke="#8E6BE6" stroke-width="1.5"/>
+<text x="221.0" y="456" class="t" text-anchor="middle">Event starter</text>
+<text x="221.0" y="484" class="b" text-anchor="middle">Lambda function</text>
+<rect x="436" y="232" width="360" height="130" rx="12" fill="#241C33" stroke="#8E6BE6" stroke-width="1.5"/>
+<text x="616.0" y="268" class="t" text-anchor="middle">Kubernetes</text>
+<text x="616.0" y="296" class="b" text-anchor="middle">journeys, profile, offers,</text><text x="616.0" y="318" class="b" text-anchor="middle">activation's Nexus handler</text>
+<rect x="826" y="392" width="190" height="100" rx="12" fill="#241C33" stroke="#E9B23A" stroke-width="1.5"/>
+<text x="921.0" y="428" class="t" text-anchor="middle">Model provider</text>
+<text x="921.0" y="456" class="b" text-anchor="middle">Bedrock in the demo</text>
+<rect x="436" y="450" width="360" height="130" rx="12" fill="#241C33" stroke="#5B9BE6" stroke-width="1.5"/>
+<text x="616.0" y="486" class="t" text-anchor="middle">Lambda Worker</text>
+<text x="616.0" y="514" class="b" text-anchor="middle">activation's send</text><text x="616.0" y="536" class="b" text-anchor="middle">Public Preview</text>
+<rect x="436" y="680" width="360" height="100" rx="12" fill="#241C33" stroke="#B4AECA" stroke-width="1.5"/>
+<text x="616.0" y="716" class="t" text-anchor="middle">Email and SMS</text>
+<text x="616.0" y="744" class="b" text-anchor="middle">the company's provider</text>
+<path d="M221,326 V414" fill="none" stroke="#B4AECA" stroke-width="2" marker-end="url(#am)"/>
+<text x="232" y="376" class="bs">reads</text>
+<path d="M366,470 H400 V134 H1290 V144" fill="none" stroke="#8E6BE6" stroke-width="2" marker-end="url(#ai)"/>
+<text x="760" y="126" class="lbl" text-anchor="middle" fill="#8E6BE6">starts a Workflow (ID = event ID)</text>
+<path d="M796,290 H1114" fill="none" stroke="#8E6BE6" stroke-width="2" marker-end="url(#ai)"/>
+<text x="918" y="278" class="lbl" text-anchor="middle" fill="#8E6BE6">polls, outbound</text>
+<path d="M796,340 H921 V386" fill="none" stroke="#B4AECA" stroke-width="2" marker-end="url(#am)"/>
+<text x="840" y="330" class="bs">calls</text>
+<path d="M1114,535 H802" fill="none" stroke="#5B9BE6" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#aa)"/>
+<text x="918" y="523" class="lbl" text-anchor="middle" fill="#5B9BE6">invokes when work waits</text>
+<text x="918" y="560" class="bs" text-anchor="middle">through a granted IAM role</text>
+<path d="M616,582 V674" fill="none" stroke="#B4AECA" stroke-width="2" marker-end="url(#am)"/>
+<text x="628" y="634" class="bs">sends</text>
+<text x="76" y="820" class="bs">Workers and every system they touch stay in the company's account. Kubernetes Workers poll out; nothing calls in.</text><text x="76" y="840" class="bs">Temporal Cloud invokes the Lambda Worker through the AWS API, with an IAM role the company grants.</text>
+</svg>

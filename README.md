@@ -24,7 +24,7 @@ Pick a path. The code is the same on all three, and the Workers always run on th
 | [2. Temporal Cloud, live model](#2-temporal-cloud-with-a-live-model) | Temporal Cloud | Amazon Bedrock or Anthropic |
 | [3. Mocked](#3-mocked-no-model-credentials) | Dev server or Temporal Cloud | `mock`: no credentials |
 
-Every path needs [uv](https://docs.astral.sh/uv/) (it installs Python 3.12) and the [Temporal CLI](https://docs.temporal.io/cli).
+Every path needs [uv](https://docs.astral.sh/uv/) (it installs Python 3.12). A run on the local dev server also needs the [Temporal CLI](https://docs.temporal.io/cli).
 
 ### 1. Local dev server with a live model
 
@@ -57,12 +57,12 @@ Needs no dev server. Needs [`tcld`](https://docs.temporal.io/cloud/tcld), a Name
     TEMPORAL_TARGET=cloud
     CLOUD_ADDRESS=<region>.<cloud-provider>.api.temporal.io:7233
     CLOUD_NAMESPACE=<namespace>.<account-id>
-    CLOUD_API_KEY=<a Namespace API key>
+    CLOUD_API_KEY=<an API key for the Namespace>
     ```
 
     With `TEMPORAL_TARGET` in `.env`, the dashboard, `worker.py`, `publish.py` and `replay.py` all target Cloud. `smoke.py` drives whichever dashboard is running.
 
-1. Create the Nexus Endpoints once. Endpoints are managed at the account level, not by a Namespace, so this step signs in as you; a Namespace API key gets `PermissionDenied`.
+1. Create the Nexus Endpoints once. Endpoints are managed at the account level, not by a Namespace, so this step signs in as you; a service account key scoped to one Namespace gets `PermissionDenied`.
 
     ```bash
     tcld login --disable-pop-up
@@ -122,7 +122,7 @@ The four store panels under it show what this event changed in each domain: **Cu
 **Do:** open the repo in an editor. Read these four places in order:
 
 1. `src/domains/`: one folder per domain. Each holds that domain's Workflows (`workflows.py`), its Activities and a Worker builder (`worker.py`). Profile, offers and activation also hold a Nexus handler (`service.py`). Journeys has none: nothing calls it.
-1. `src/contracts/services.py`: one Nexus Service per called domain: `ProfileService`, `OffersService` and `ActivationService`. Contracts is the only folder that two domains share.
+1. `src/contracts/services.py`: one Nexus Service per called domain: `ProfileService`, `OffersService` and `ActivationService`. Apart from the plumbing in `src/infra/`, contracts is the only code two domains share.
 1. `src/domains/journeys/workflows.py`, the `CustomerEventWorkflow.run` method: the journey reads top to bottom, and each call to another domain names a contract operation, such as `ProfileService.update_profile`.
 1. `src/infra/config.py`: the journey holds an Endpoint name for each domain, not a host or a Namespace.
 
@@ -296,7 +296,7 @@ Remote calls aren't local calls. Read this before moving a domain into its own p
 
 1. Click **Publish cart** on card 7.
 1. After **Agent picks the next message** is done, click **Kill journeys**.
-1. Click **Restart**, then **Customer clicks**.
+1. Click **Restart**, then **Customer clicks**. Do all three before the 45-second timer fires, or the journey ends expired.
 
 **What you see:**
 

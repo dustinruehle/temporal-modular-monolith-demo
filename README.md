@@ -8,7 +8,7 @@ A Temporal demo in Python. One code base holds four business domains of a market
 
 The demo has three steps:
 
-1. [Draw the boundaries](#step-1-draw-the-boundaries): one repo, four domain folders, one contract per domain.
+1. [Draw the boundaries](#step-1-draw-the-boundaries): one repo, four domain folders, one contract per called domain.
 1. [Keep remote calls visible](#step-2-keep-remote-calls-visible): a call to another domain looks different in code from a call inside a domain.
 1. [Choose the deployment](#step-3-choose-the-deployment): one process, grouped, or split, changed later without changing the code.
 
@@ -62,7 +62,7 @@ Needs no dev server. Needs [`tcld`](https://docs.temporal.io/cloud/tcld), a Name
 
     With `TEMPORAL_TARGET` in `.env`, the dashboard, `worker.py`, `publish.py` and `replay.py` all target Cloud. `smoke.py` drives whichever dashboard is running.
 
-1. Create the Nexus Endpoints once. Endpoints are managed at the account (or Project) level, not by a Namespace, so this step signs in as you; a Namespace API key gets `PermissionDenied`.
+1. Create the Nexus Endpoints once. Endpoints are managed at the account level, not by a Namespace, so this step signs in as you; a Namespace API key gets `PermissionDenied`.
 
     ```bash
     tcld login --disable-pop-up
@@ -81,7 +81,7 @@ Needs no dev server. Needs [`tcld`](https://docs.temporal.io/cloud/tcld), a Name
 > | Names | `journeys`, `profile-endpoint` | Task Queues, Endpoints and event IDs start with `NAME_PREFIX` (default `mmd-`), so the demo can share a Namespace |
 > | Web UI | http://localhost:8273 | The Temporal Cloud UI |
 >
-> To use one Namespace per domain, create those Namespaces first. If the Endpoints already exist, run `setup.py --login --delete`, then `setup.py --login`, so they point at the new Namespaces.
+> To use one Namespace per domain, create those Namespaces first. If the Endpoints already exist, run `uv run scripts/setup.py --login --delete`, then `uv run scripts/setup.py --login`, so they point at the new Namespaces.
 
 ### 3. Mocked, no model credentials
 
@@ -91,13 +91,7 @@ Leave `MODEL_MODE=mock`, the value `.env.example` ships with, and follow path 1 
 
 ## Walk through the cards
 
-The dashboard has nine numbered cards. Each card below has the same parts:
-
-- **Do:** what to click, in order.
-- **What you see:** what the dashboard shows when it works.
-- **What happened:** what Temporal did.
-- **Code:** the files to open.
-- **Read more:** Temporal docs and blog posts on the same idea.
+The dashboard has nine numbered cards. Each card below lists what to click, what you see, what happened, the code to open, and where to read more.
 
 Run the cards in order. Card 1 is a code tour; cards 2 to 9 run journeys. Click **Reset demo** before a card to clear the stores and switches; it ends running journeys and leaves the Worker processes running. Times are from a local dev server; on Temporal Cloud each step takes a few seconds longer.
 
@@ -118,7 +112,7 @@ The four store panels under it show what this event changed in each domain: **Cu
 | [5](#card-5-the-bus-delivers-it-twice) | The bus delivers it twice | One event, one journey, without a dedupe table | More |
 | [6](#card-6-throttle-then-unsubscribe) | Throttle, then unsubscribe | Retries with backoff, then a Saga that releases the code | More |
 | [7](#card-7-an-agent-picks-the-message) | An agent picks the message | A model call recorded once and not repeated after a crash | More |
-| [8](#card-8-lambda-and-kubernetes) | Lambda and Kubernetes | The same Workers on Kubernetes or as a Serverless Worker | Deploy |
+| [8](#card-8-lambda-and-kubernetes) | Lambda and Kubernetes | The same Workers on Kubernetes or as a Serverless Worker (Public Preview) | Deploy |
 | [9](#card-9-a-gpu-worker-pool) | A GPU Worker pool | One step routed to its own pool of Workers | Deploy |
 
 ## Step 1: Draw the boundaries
@@ -127,24 +121,12 @@ The four store panels under it show what this event changed in each domain: **Cu
 
 **Do:** open the repo in an editor. Read these four places in order:
 
-1. `src/domains/`: one folder per domain. Each holds that domain's Workflows (`workflows.py`), its side effects (`activities.py`) and a Worker builder (`worker.py`). Profile, offers and activation also hold a Nexus handler (`service.py`). Journeys has none: nothing calls it.
+1. `src/domains/`: one folder per domain. Each holds that domain's Workflows (`workflows.py`), its Activities and a Worker builder (`worker.py`). Profile, offers and activation also hold a Nexus handler (`service.py`). Journeys has none: nothing calls it.
 1. `src/contracts/services.py`: one Nexus Service per called domain: `ProfileService`, `OffersService` and `ActivationService`. Contracts is the only folder that two domains share.
 1. `src/domains/journeys/workflows.py`, the `CustomerEventWorkflow.run` method: the journey reads top to bottom, and each call to another domain names a contract operation, such as `ProfileService.update_profile`.
 1. `src/infra/config.py`: the journey holds an Endpoint name for each domain, not a host or a Namespace.
 
-```
-src/
-  contracts/        data types, the offer catalog, the Nexus Service definitions
-  domains/
-    journeys/       CustomerEventWorkflow, the agent step, the GPU step
-    profile/        profile and segments, the ProfileService handler
-    offers/         the promo code ledger, the OffersService handler
-    activation/     provider calls, the ActivationService handler
-  infra/            settings, connections, the Worker runner (--domain), the demo store
-  dashboard/        the scenario dashboard (demo tooling, not part of the app)
-```
-
-**What you see:** the journey imports only from `contracts`, never from another domain's folder.
+**What you see:** the journey never imports from another domain's folder. It reaches profile, offers and activation only through `contracts`.
 
 **What happened:** the contract is the boundary. A domain can change its code, its process or its Namespace, and the caller doesn't change as long as the contract holds.
 
@@ -166,7 +148,7 @@ src/
 **What you see:**
 
 - The Worker processes panel shows one chip, **Monolith: all domains**, with its pid. Every domain Task Queue lists that one process.
-- In about 2 seconds every step through **Send email or SMS** is done. **Re-rank offers on the GPU pool** is skipped; card 9 uses it. **Wait for a click or the timer** runs for up to 45 seconds.
+- Within a few seconds every step through **Send email or SMS** is done. **Re-rank offers on the GPU pool** is skipped; card 9 uses it. **Wait for a click or the timer** runs for up to 45 seconds.
 - The four store panels fill in for this one event. Each domain wrote only its own store.
 - Steps marked **via Nexus** ran in another domain.
 - With no click, the timer fires and the journey ends with **Outcome: expired**, and the code is released. With a click, it ends **redeemed**.
@@ -174,7 +156,7 @@ src/
 
 **What happened:** the journey called three other domains through Nexus Endpoints. Each call started a handler Workflow in the domain that owns it: `profile-<event-id>`, `reserve-<event-id>`, `send-<event-id>` and `settle-<event-id>`. Retries for a call show in that handler's history, not in the journey's. The wait is a durable timer on the Temporal Service, so no table is polled and no process has to stay up for it.
 
-> **Different here:** one process still makes remote calls. With every domain in one process, each call to another domain still goes through Temporal as a Nexus Operation. That's why the split on card 3 needs no code change.
+One process still makes remote calls. With every domain in one process, each call to another domain still goes through Temporal as a Nexus Operation. That's why the split on card 3 needs no code change.
 
 **Code:** in `src/domains/journeys/workflows.py`, the two kinds of call look different:
 
@@ -192,7 +174,7 @@ choice = await workflow.execute_activity(choose_next_message, ...)
 
 ![One journey, in order: Nexus Operations to other domains, an Activity inside journeys.](docs/sequence-one-journey.svg)
 
-**Read more:** [Python Nexus guide](https://docs.temporal.io/develop/python/nexus/feature-guide), [Timers](https://docs.temporal.io/workflow-execution/timers-delays), [Temporal Nexus is now generally available](https://temporal.io/blog/temporal-nexus-now-available) (blog), [How Temporal Cloud replaced cross-Namespace Activities with Nexus](https://temporal.io/blog/how-temporal-cloud-replaced-cross-namespace-activities-with-nexus) (blog)
+**Read more:** [Python Nexus quickstart](https://docs.temporal.io/develop/python/nexus/quickstart), [Timers](https://docs.temporal.io/workflow-execution/timers-delays), [Temporal Nexus is now generally available](https://temporal.io/blog/temporal-nexus-now-available) (blog), [How Temporal Cloud moved cross-Namespace calls to Nexus](https://temporal.io/blog/how-temporal-cloud-replaced-cross-namespace-activities-with-nexus) (blog)
 
 ## Step 3: Choose the deployment
 
@@ -217,9 +199,7 @@ choice = await workflow.execute_activity(choose_next_message, ...)
 | Grouped | `--domain journeys,profile,offers` and `--domain activation` | 2 |
 | Split | `--domain journeys`, `--domain profile`, `--domain offers`, `--domain activation` | 4 |
 
-> **Different here:** grouping saves processes, not calls. In all three layouts, calls between domains go through Nexus.
-
-![Three ways to deploy the same code: one process, grouped, split into four.](docs/deployment-shapes.svg)
+Grouping saves processes, not calls. In all three layouts, calls between domains go through Nexus.
 
 **Code:** `src/infra/workers.py` (the `--domain` flag and the `ROLES` map), `src/dashboard/processes.py` (the commands the dashboard runs).
 
@@ -251,7 +231,7 @@ choice = await workflow.execute_activity(choose_next_message, ...)
 
 **Code:** `src/domains/profile/activities.py` (`compute_segments` heartbeats each second), `src/domains/profile/workflows.py` (the heartbeat timeout and retry policy).
 
-**Read more:** [Activity heartbeats](https://docs.temporal.io/encyclopedia/detecting-activity-failures#activity-heartbeat), [Retry policies](https://docs.temporal.io/encyclopedia/retry-policies), [Why Temporal replaces traditional state machines](https://temporal.io/blog/temporal-replaces-state-machines-for-distributed-applications) (blog)
+**Read more:** [Activity heartbeats](https://docs.temporal.io/encyclopedia/detecting-activity-failures#activity-heartbeat), [Retry policies](https://docs.temporal.io/encyclopedia/retry-policies), [Temporal: Beyond State Machines for Reliable Distributed Applications](https://temporal.io/blog/temporal-replaces-state-machines-for-distributed-applications) (blog)
 
 ### Before you split
 
@@ -276,13 +256,13 @@ Remote calls aren't local calls. Read this before moving a domain into its own p
 - The status line reads "Redelivered evt-...: refused, the Workflow ID is taken. One journey, one message."
 - Provider calls still shows one message for that event, and **Recent events** has one row for it.
 
-**What happened:** the event ID is the Workflow ID, and the starter uses the `REJECT_DUPLICATE` reuse policy. The Temporal Service refuses a second start with the same ID, so a redelivered event can't start a second journey. Streams such as Kinesis deliver at least once, so this matters for every consumer.
+**What happened:** the event ID is the Workflow ID. The starter uses the `REJECT_DUPLICATE` reuse policy for a closed run and the `FAIL` conflict policy for a running one, so the Temporal Service refuses a second start with the same ID, so a redelivered event can't start a second journey. Streams such as Kinesis deliver at least once, so this matters for every consumer.
 
 > **Different here:** dedupe holds while the Namespace keeps the earlier run, its retention period. An event redelivered after that starts a new journey. Steps inside a journey still run at least once: in production, pass the event ID to the provider as its idempotency key. The demo's mock provider doesn't take one.
 
-**Code:** `src/infra/events.py` (`id=workflow_id(event.event_id)` with `REJECT_DUPLICATE`).
+**Code:** `src/infra/events.py` (`id=workflow_id(event.event_id)` with `REJECT_DUPLICATE` and `FAIL`).
 
-**Read more:** [Workflow Id Reuse Policy](https://docs.temporal.io/workflow-execution/workflowid-runid#workflow-id-reuse-policy), [Why making every Activity idempotent doesn't make your Workflow idempotent](https://temporal.io/blog/idempotent-workflows-temporal) (blog)
+**Read more:** [Workflow Id Reuse Policy](https://docs.temporal.io/workflow-execution/workflowid-runid#workflow-id-reuse-policy), [How to make a Temporal Workflow idempotent](https://temporal.io/blog/idempotent-workflows-temporal) (blog)
 
 ### Card 6: Throttle, then unsubscribe
 
@@ -347,7 +327,7 @@ Remote calls aren't local calls. Read this before moving a domain into its own p
 
 **What happened:** a Worker is a process that polls Task Queues, so it runs wherever the code can reach Temporal. Kubernetes runs long-lived Workers. A Serverless Worker on Lambda is invoked by Temporal Cloud when its Task Queue has work.
 
-> **Different here:** by default card 8 shows files only. To run the send on Lambda, use Temporal Cloud with a Namespace that has the `aws-lambda` compute provider, run `./deploy/lambda/deploy.sh all`, and set `ACTIVATION_ON_LAMBDA=1` in `.env`. Card 8 then shows **Send on Lambda** and **Publish order**, and Provider calls shows **Ran on AWS Lambda**.
+> **Different here:** by default card 8 shows files only. To run the send on Lambda, use Temporal Cloud with an AWS-hosted Namespace, run `./deploy/lambda/deploy.sh all` (it creates a Worker Deployment Version with the `aws-lambda` compute provider), and set `ACTIVATION_ON_LAMBDA=1` in `.env`. Card 8 then shows a **Send on Lambda** switch. Turn it on and click **Publish order**; Provider calls shows **Ran on AWS Lambda**.
 >
 > The Kubernetes files use a Namespace per domain and no name prefix, so they need their own Endpoints (`profile-endpoint` to the `profile` Namespace and Task Queue, and so on). The `mmd-` Endpoints from path 2 don't route to them.
 
@@ -365,7 +345,7 @@ Remote calls aren't local calls. Read this before moving a domain into its own p
 
 **What you see:**
 
-- **Re-rank offers on the GPU pool** runs and reads "waiting for a GPU Worker". The `journeys-gpu` Task Queue has no Worker.
+- **Re-rank offers on the GPU pool** runs and reads **waiting for a Worker**. The `journeys-gpu` Task Queue has no Worker.
 - After **Start GPU pool**, a **GPU pool** chip appears, and the step finishes about a second later with the top offer.
 
 **What happened:** the journey sent one Activity to its own Task Queue, `journeys-gpu`. The task waited on the Temporal Service until a Worker for that queue started. In production, that Worker runs on GPU nodes, and only that step needs them.
@@ -405,13 +385,13 @@ In PyCharm, set the interpreter to the repo's `.venv/bin/python3` and mark `src`
 
 ## What's next
 
-**Planned: local or remote binding per domain.** One setting would make a call to another domain either a Nexus Operation or an Activity on the caller's Worker, with no extra hop. The journey code would stay the same.
+**A planned change to this demo repo: local or remote binding per domain.** One setting would make a call to another domain either a Nexus Operation or an Activity on the caller's Worker, with no extra hop. The journey code would stay the same.
 
 ## Test
 
 ```bash
 uv sync --extra dev
-TEMPORAL_TARGET=local uv run pytest   # unit tests, plus end-to-end tests on a throwaway dev server
+TEMPORAL_TARGET=local uv run pytest   # unit and end-to-end tests
 uv run scripts/smoke.py               # cards 2 to 7 and 9 through the running dashboard
 ```
 
